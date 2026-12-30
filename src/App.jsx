@@ -111,10 +111,10 @@ export default function App() {
     set({ custom, picked: s.picked.filter(p => p !== name) })
   }
 
-  function Card({ card, onCell, canPress, active }) {
+  function Card({ card, onCell, canPress, active, scale, noRemove }) {
   return (
-    <div className="card" style={{ '--card': COLORS[card.color] }}>
-      {!s.playing ? <button id='removeCardBtn' onClick={removeCard}><Icon icon="mingcute:close-fill" height={20}/></button> : <></>}
+    <div className="card" style={{ '--card': COLORS[card.color], '--scale': scale||1 }}>
+      {(s.playing || noRemove) ? <></> : <button id='removeCardBtn' onClick={removeCard}><Icon icon="mingcute:close-fill" height={20}/></button>}
       
       <div className="letters">{LETTERS.map(l => <b key={l}>{l}</b>)}</div>
       <div className="cells">
@@ -207,6 +207,9 @@ export default function App() {
       </>}
 
       {editing !== null && <Modal title={`${LETTERS[col]}, square ${editing % 5 + 1}`} onClose={() => setEditing(null)}>
+        <Card scale={0.7} card={card} onCell={setEditing}
+            canPress={i => card.nums[i] !== null || i === nextEmpty(card)} noRemove={true} />
+
         <div className="numbers">
           {[...Array(15)].map((_, k) => {
             const n = col * 15 + k + 1
