@@ -150,7 +150,7 @@ export default function App() {
           </div>}
           <span className="spacer" />
         </> : <>
-          <button className='headIconBtn' onClick={() => set({ playing: false })}><Icons icon="back" height={24}/></button>
+          <button className='headIconBtn' onClick={() => {set({ playing: false }); set({ rotated: false })}}><Icons icon="back" height={24}/></button>
           <span className="spacer" />
           <button className='headIconBtn newRound' onClick={() => {
             if (confirm('Clear all marks and start a new round?')) set({ cards: s.cards.map(c => ({ ...c, marks: [] })) })
@@ -158,7 +158,7 @@ export default function App() {
           <button className='headIconBtn' onClick={() => set({ view: s.view === 'grid' ? 'scroll' : 'grid' })}>
             {s.view === 'grid' ? <Icons icon="horizontal" height={24}/> : <Icons icon="grid" height={24}/>}
           </button>
-          {s.cards.length > 1 && <button className="headIconBtn" onClick={() => set({ rotated: !s.rotated })}><Icons icon="rotate" height={24}/></button>}
+          {s.cards.length > 0 && <button className="headIconBtn" onClick={() => set({ rotated: !s.rotated })}><Icons icon="rotate" height={24}/></button>}
         </>}
         <button className='headIconBtn' onClick={() => setModal('settings')}><Icons icon='settings' height={24} /></button>
       </header>
