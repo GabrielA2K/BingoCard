@@ -227,6 +227,10 @@ main.grid {
   main.grid.cardslength-2-rotated .card {
     width: calc(min(100%, 420px, calc(var(--h) * .5)) * var(--scale));
   }
+
+  main.grid .card {
+    margin-inline: auto;
+  }
 }
 
 main.grid section {
