@@ -1,0 +1,16 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+build/
+__pycache__/
+*.py[cod]
+
+# Secrets & logs
+.env
+*.log
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
