@@ -187,9 +187,16 @@ main {
   flex-shrink: 0;
 }
 
-.card {
-  width: min(100%, 420px, calc(var(--h) * calc(0.5 * var(--scale))));
+.minicard {
+  display: flex;
+  justify-content: center;
 }
+
+.minicard > .card {
+    width: calc(min(100%, 420px, calc(var(--h) * .5)) * var(--scale));
+    flex-shrink: 0;
+  }
+
 
 main.grid {
   display: grid;
@@ -197,6 +204,29 @@ main.grid {
   gap: 8px;
   align-content: start;
   justify-items: center;
+}
+
+@media only screen and (max-width: 767px) {
+  .card {
+    width: calc(min(100%, 420px, calc(var(--h) * .5)) * var(--scale));
+    flex-shrink: 0;
+  }
+  main.grid.cardslength-2-notrotated {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, 100%);
+    gap: 8px;
+    align-content: start;
+    justify-items: center;
+  }
+
+  main.grid.cardslength-2-notrotated .card {
+    width: calc(min(100%, 420px, calc(var(--h) * .5)) * 0.68);
+    margin-inline: auto;
+  }
+
+  main.grid.cardslength-2-rotated .card {
+    width: calc(min(100%, 420px, calc(var(--h) * .5)) * var(--scale));
+  }
 }
 
 main.grid section {

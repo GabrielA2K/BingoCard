@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from "@iconify/react";
+import Icons from './Icons';
 
 
 // Cells are stored column by column: index = column * 5 + row
@@ -114,7 +115,7 @@ export default function App() {
   function Card({ card, onCell, canPress, active, scale, noRemove }) {
   return (
     <div className="card" style={{ '--card': COLORS[card.color], '--scale': scale||1 }}>
-      {(s.playing || noRemove) ? <></> : <button id='removeCardBtn' onClick={removeCard}><Icon icon="mingcute:close-fill" height={20}/></button>}
+      {(s.playing || noRemove) ? <></> : <button id='removeCardBtn' onClick={removeCard}><Icons icon="close" height={20}/></button>}
       
       <div className="letters">{LETTERS.map(l => <b key={l}>{l}</b>)}</div>
       <div className="cells">
@@ -145,37 +146,42 @@ export default function App() {
             {s.cards.map((c, n) => (
               <button key={c.id} className={c.id === card.id ? 'sel' : ''} onClick={() => setCurrent(n)}>Card {n + 1}</button>
             ))}
-            <button className='headIconBtn' onClick={addCard} disabled={!allReady}><Icon icon="mingcute:add-fill" height={20}/></button>
+            <button className='headIconBtn' onClick={addCard} disabled={!allReady}><Icons icon="add" height={20}/></button>
           </div>}
           <span className="spacer" />
         </> : <>
-          <button className='headIconBtn' onClick={() => set({ playing: false })}><Icon icon="hugeicons:arrow-left-01" height={24}/></button>
+          <button className='headIconBtn' onClick={() => set({ playing: false })}><Icons icon="back" height={24}/></button>
           <span className="spacer" />
           <button className='headIconBtn newRound' onClick={() => {
             if (confirm('Clear all marks and start a new round?')) set({ cards: s.cards.map(c => ({ ...c, marks: [] })) })
-          }}><Icon icon='hugeicons:iteration-cw' height={24} /></button>
+          }}><Icons icon='replay' height={24} /></button>
           <button className='headIconBtn' onClick={() => set({ view: s.view === 'grid' ? 'scroll' : 'grid' })}>
-            {s.view === 'grid' ? <Icon icon="hugeicons:gallery-horizontal" height={24}/> : <Icon icon="hugeicons:grid-view" height={24}/>}
+            {s.view === 'grid' ? <Icons icon="horizontal" height={24}/> : <Icons icon="grid" height={24}/>}
           </button>
-          {s.cards.length > 1 && <button className="headIconBtn" onClick={() => set({ rotated: !s.rotated })}><Icon icon="hugeicons:rotate-bottom-left" height={24}/></button>}
+          {s.cards.length > 1 && <button className="headIconBtn" onClick={() => set({ rotated: !s.rotated })}><Icons icon="rotate" height={24}/></button>}
         </>}
-        <button className='headIconBtn' onClick={() => setModal('settings')}><Icon icon='hugeicons:settings-01' height={24} /></button>
+        <button className='headIconBtn' onClick={() => setModal('settings')}><Icons icon='settings' height={24} /></button>
       </header>
 
       {s.playing ? <>
-        <nav className="bar">
-          {s.cards.map((c, n) => (
-            <button key={c.id} style={{ '--card': COLORS[c.color] }} aria-label={`Show card ${n + 1}`}
-              onClick={() => refs.current[c.id]?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })}>
-              <Mini on={i => i === FREE || c.marks.includes(i)} />
-            </button>
-          ))}
-        </nav>
-        <main className={s.view}>
+        {
+          (s.cards.length > 3 || s.view != "grid") ? <>
+            <nav className="bar">
+            {s.cards.map((c, n) => (
+              <button key={c.id} style={{ '--card': COLORS[c.color] }} aria-label={`Show card ${n + 1}`}
+                onClick={() => {refs.current[c.id]?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); console.log(s)}}>
+                <Mini on={i => i === FREE || c.marks.includes(i)} />
+              </button>
+            ))}
+          </nav>
+          </> : <></>
+        }
+        
+        <main className={s.view + " cardslength-" + s.cards.length + "-" + (s.rotated?"rotated":"notrotated")}>
           {s.cards.map((c, n) => (
             <section key={c.id} ref={el => (refs.current[c.id] = el)}>
               <small>Card {n + 1}</small>
-              <Card card={c} canPress={() => true}
+              <Card card={c} canPress={() => true} scale={(s.cards.length <= 2 && s.rotated == true) ? 1.25 : 1}
                 onCell={i => updateCard(c.id, x => ({ marks: x.marks.includes(i) ? x.marks.filter(m => m !== i) : [...x.marks, i] }))} />
             </section>
           ))}
@@ -207,8 +213,10 @@ export default function App() {
       </>}
 
       {editing !== null && <Modal title={`${LETTERS[col]}, square ${editing % 5 + 1}`} onClose={() => setEditing(null)}>
-        <Card scale={0.7} card={card} onCell={setEditing}
+        <div className="minicard">
+            <Card scale={0.6} card={card} onCell={setEditing}
             canPress={i => card.nums[i] !== null || i === nextEmpty(card)} noRemove={true} />
+        </div>
 
         <div className="numbers">
           {[...Array(15)].map((_, k) => {
